@@ -1,9 +1,12 @@
-FROM eclipse-temurin:17-jdk-alpine
+# Etapa 1: construir el proyecto
+FROM gradle:8-jdk21 AS build
 WORKDIR /app
 COPY . .
-RUN ./gradlew build -x test --no-daemon
-FROM eclipse-temurin:17-jre-alpine
+RUN gradle build -x test --no-daemon
+
+# Etapa 2: correr la aplicación
+FROM eclipse-temurin:21-jre
 WORKDIR /app
-COPY --from=0 /app/build/libs/*.jar app.jar
+COPY --from=build /app/build/libs/*.jar app.jar
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "app.jar"]
